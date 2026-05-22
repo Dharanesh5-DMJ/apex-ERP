@@ -14,4 +14,5 @@ export const InvoiceInputPaymentMethod = {
   CARD: 'CARD',
   UPI: 'UPI',
   WALLET: 'WALLET',
+  ONLINE: 'ONLINE',
 } as const;

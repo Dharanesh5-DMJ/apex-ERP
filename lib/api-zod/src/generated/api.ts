@@ -32,7 +32,7 @@ export const LoginResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "email": zod.string(),
-  "role": zod.enum(['ADMIN', 'STAFF', 'ACCOUNTANT']),
+  "role": zod.enum(['ADMIN', 'STAFF', 'ACCOUNTANT', 'CUSTOMER']),
   "createdAt": zod.string()
 })
 })
@@ -52,7 +52,7 @@ export const RefreshTokenResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "email": zod.string(),
-  "role": zod.enum(['ADMIN', 'STAFF', 'ACCOUNTANT']),
+  "role": zod.enum(['ADMIN', 'STAFF', 'ACCOUNTANT', 'CUSTOMER']),
   "createdAt": zod.string()
 })
 })
@@ -65,8 +65,19 @@ export const GetMeResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "email": zod.string(),
-  "role": zod.enum(['ADMIN', 'STAFF', 'ACCOUNTANT']),
+  "role": zod.enum(['ADMIN', 'STAFF', 'ACCOUNTANT', 'CUSTOMER']),
   "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Register a new customer account
+ */
+export const RegisterBody = zod.object({
+  "name": zod.string(),
+  "email": zod.string(),
+  "password": zod.string(),
+  "phone": zod.string()
 })
 
 
@@ -198,7 +209,7 @@ export const GetCustomerInvoicesResponseItem = zod.object({
   "discountAmount": zod.number(),
   "total": zod.number(),
   "paymentStatus": zod.enum(['PAID', 'PARTIALLY_PAID', 'PENDING', 'FAILED']),
-  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET']),
+  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET', 'ONLINE']),
   "notes": zod.string().nullish(),
   "createdAt": zod.string(),
   "createdByName": zod.string().nullish(),
@@ -238,7 +249,7 @@ export const ListInvoicesResponseItem = zod.object({
   "discountAmount": zod.number(),
   "total": zod.number(),
   "paymentStatus": zod.enum(['PAID', 'PARTIALLY_PAID', 'PENDING', 'FAILED']),
-  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET']),
+  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET', 'ONLINE']),
   "notes": zod.string().nullish(),
   "createdAt": zod.string(),
   "createdByName": zod.string().nullish(),
@@ -267,7 +278,7 @@ export const CreateInvoiceBody = zod.object({
   "quantity": zod.number()
 })),
   "discountAmount": zod.number().optional(),
-  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET']),
+  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET', 'ONLINE']),
   "paymentStatus": zod.enum(['PAID', 'PARTIALLY_PAID', 'PENDING', 'FAILED']).optional(),
   "notes": zod.string().optional()
 })
@@ -291,7 +302,7 @@ export const GetInvoiceResponse = zod.object({
   "discountAmount": zod.number(),
   "total": zod.number(),
   "paymentStatus": zod.enum(['PAID', 'PARTIALLY_PAID', 'PENDING', 'FAILED']),
-  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET']),
+  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET', 'ONLINE']),
   "notes": zod.string().nullish(),
   "createdAt": zod.string(),
   "createdByName": zod.string().nullish(),
@@ -318,7 +329,7 @@ export const UpdateInvoicePaymentParams = zod.object({
 
 export const UpdateInvoicePaymentBody = zod.object({
   "paymentStatus": zod.enum(['PAID', 'PARTIALLY_PAID', 'PENDING', 'FAILED']),
-  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET']).optional()
+  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET', 'ONLINE']).optional()
 })
 
 export const UpdateInvoicePaymentResponse = zod.object({
@@ -332,7 +343,7 @@ export const UpdateInvoicePaymentResponse = zod.object({
   "discountAmount": zod.number(),
   "total": zod.number(),
   "paymentStatus": zod.enum(['PAID', 'PARTIALLY_PAID', 'PENDING', 'FAILED']),
-  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET']),
+  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET', 'ONLINE']),
   "notes": zod.string().nullish(),
   "createdAt": zod.string(),
   "createdByName": zod.string().nullish(),
@@ -367,7 +378,7 @@ export const ListUsersResponseItem = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "email": zod.string(),
-  "role": zod.enum(['ADMIN', 'STAFF', 'ACCOUNTANT']),
+  "role": zod.enum(['ADMIN', 'STAFF', 'ACCOUNTANT', 'CUSTOMER']),
   "createdAt": zod.string()
 })
 export const ListUsersResponse = zod.array(ListUsersResponseItem)
@@ -380,7 +391,7 @@ export const CreateUserBody = zod.object({
   "name": zod.string(),
   "email": zod.string(),
   "password": zod.string(),
-  "role": zod.enum(['ADMIN', 'STAFF', 'ACCOUNTANT'])
+  "role": zod.enum(['ADMIN', 'STAFF', 'ACCOUNTANT', 'CUSTOMER'])
 })
 
 
@@ -394,7 +405,7 @@ export const UpdateUserParams = zod.object({
 export const UpdateUserBody = zod.object({
   "name": zod.string().optional(),
   "email": zod.string().optional(),
-  "role": zod.enum(['ADMIN', 'STAFF', 'ACCOUNTANT']).optional(),
+  "role": zod.enum(['ADMIN', 'STAFF', 'ACCOUNTANT', 'CUSTOMER']).optional(),
   "password": zod.string().optional()
 })
 
@@ -402,7 +413,7 @@ export const UpdateUserResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "email": zod.string(),
-  "role": zod.enum(['ADMIN', 'STAFF', 'ACCOUNTANT']),
+  "role": zod.enum(['ADMIN', 'STAFF', 'ACCOUNTANT', 'CUSTOMER']),
   "createdAt": zod.string()
 })
 
@@ -444,7 +455,7 @@ export const GetDashboardStatsResponse = zod.object({
   "discountAmount": zod.number(),
   "total": zod.number(),
   "paymentStatus": zod.enum(['PAID', 'PARTIALLY_PAID', 'PENDING', 'FAILED']),
-  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET']),
+  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET', 'ONLINE']),
   "notes": zod.string().nullish(),
   "createdAt": zod.string(),
   "createdByName": zod.string().nullish(),
@@ -491,5 +502,229 @@ export const GetProductAnalyticsResponseItem = zod.object({
   "percentage": zod.number()
 })
 export const GetProductAnalyticsResponse = zod.array(GetProductAnalyticsResponseItem)
+
+
+/**
+ * @summary List all in-stock products for the storefront
+ */
+export const ListStoreProductsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "price": zod.number(),
+  "taxRate": zod.number(),
+  "stock": zod.number(),
+  "description": zod.string(),
+  "sku": zod.string()
+})
+export const ListStoreProductsResponse = zod.array(ListStoreProductsResponseItem)
+
+
+/**
+ * @summary List all orders (admin/staff)
+ */
+export const ListOrdersQueryParams = zod.object({
+  "status": zod.enum(['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED']).optional()
+})
+
+export const ListOrdersResponseItem = zod.object({
+  "id": zod.number(),
+  "orderNumber": zod.string(),
+  "customerId": zod.number(),
+  "customerName": zod.string(),
+  "customerEmail": zod.string().nullish(),
+  "customerPhone": zod.string(),
+  "shippingAddress": zod.string(),
+  "status": zod.enum(['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED']),
+  "paymentStatus": zod.enum(['PAID', 'PARTIALLY_PAID', 'PENDING', 'FAILED']),
+  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET', 'ONLINE']),
+  "subtotal": zod.number(),
+  "taxAmount": zod.number(),
+  "discountAmount": zod.number().optional(),
+  "total": zod.number(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string().optional(),
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "orderId": zod.number(),
+  "productId": zod.number(),
+  "productName": zod.string(),
+  "productSku": zod.string(),
+  "unitPrice": zod.number(),
+  "quantity": zod.number(),
+  "subtotal": zod.number()
+}))
+})
+export const ListOrdersResponse = zod.array(ListOrdersResponseItem)
+
+
+/**
+ * @summary Create a new order (customer checkout)
+ */
+export const CreateOrderBody = zod.object({
+  "items": zod.array(zod.object({
+  "productId": zod.number(),
+  "quantity": zod.number()
+})),
+  "shippingAddress": zod.string(),
+  "customerPhone": zod.string(),
+  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET', 'ONLINE']).optional(),
+  "discountAmount": zod.number().optional(),
+  "notes": zod.string().optional()
+})
+
+
+/**
+ * @summary List current customer's orders
+ */
+export const GetMyOrdersResponseItem = zod.object({
+  "id": zod.number(),
+  "orderNumber": zod.string(),
+  "customerId": zod.number(),
+  "customerName": zod.string(),
+  "customerEmail": zod.string().nullish(),
+  "customerPhone": zod.string(),
+  "shippingAddress": zod.string(),
+  "status": zod.enum(['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED']),
+  "paymentStatus": zod.enum(['PAID', 'PARTIALLY_PAID', 'PENDING', 'FAILED']),
+  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET', 'ONLINE']),
+  "subtotal": zod.number(),
+  "taxAmount": zod.number(),
+  "discountAmount": zod.number().optional(),
+  "total": zod.number(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string().optional(),
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "orderId": zod.number(),
+  "productId": zod.number(),
+  "productName": zod.string(),
+  "productSku": zod.string(),
+  "unitPrice": zod.number(),
+  "quantity": zod.number(),
+  "subtotal": zod.number()
+}))
+})
+export const GetMyOrdersResponse = zod.array(GetMyOrdersResponseItem)
+
+
+/**
+ * @summary Get a single order belonging to the current customer
+ */
+export const GetMyOrderParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetMyOrderResponse = zod.object({
+  "id": zod.number(),
+  "orderNumber": zod.string(),
+  "customerId": zod.number(),
+  "customerName": zod.string(),
+  "customerEmail": zod.string().nullish(),
+  "customerPhone": zod.string(),
+  "shippingAddress": zod.string(),
+  "status": zod.enum(['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED']),
+  "paymentStatus": zod.enum(['PAID', 'PARTIALLY_PAID', 'PENDING', 'FAILED']),
+  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET', 'ONLINE']),
+  "subtotal": zod.number(),
+  "taxAmount": zod.number(),
+  "discountAmount": zod.number().optional(),
+  "total": zod.number(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string().optional(),
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "orderId": zod.number(),
+  "productId": zod.number(),
+  "productName": zod.string(),
+  "productSku": zod.string(),
+  "unitPrice": zod.number(),
+  "quantity": zod.number(),
+  "subtotal": zod.number()
+}))
+})
+
+
+/**
+ * @summary Get order by ID (admin/staff)
+ */
+export const GetOrderParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetOrderResponse = zod.object({
+  "id": zod.number(),
+  "orderNumber": zod.string(),
+  "customerId": zod.number(),
+  "customerName": zod.string(),
+  "customerEmail": zod.string().nullish(),
+  "customerPhone": zod.string(),
+  "shippingAddress": zod.string(),
+  "status": zod.enum(['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED']),
+  "paymentStatus": zod.enum(['PAID', 'PARTIALLY_PAID', 'PENDING', 'FAILED']),
+  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET', 'ONLINE']),
+  "subtotal": zod.number(),
+  "taxAmount": zod.number(),
+  "discountAmount": zod.number().optional(),
+  "total": zod.number(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string().optional(),
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "orderId": zod.number(),
+  "productId": zod.number(),
+  "productName": zod.string(),
+  "productSku": zod.string(),
+  "unitPrice": zod.number(),
+  "quantity": zod.number(),
+  "subtotal": zod.number()
+}))
+})
+
+
+/**
+ * @summary Update order status (admin/staff)
+ */
+export const UpdateOrderStatusParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateOrderStatusBody = zod.object({
+  "status": zod.enum(['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED']),
+  "notes": zod.string().optional()
+})
+
+export const UpdateOrderStatusResponse = zod.object({
+  "id": zod.number(),
+  "orderNumber": zod.string(),
+  "customerId": zod.number(),
+  "customerName": zod.string(),
+  "customerEmail": zod.string().nullish(),
+  "customerPhone": zod.string(),
+  "shippingAddress": zod.string(),
+  "status": zod.enum(['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED']),
+  "paymentStatus": zod.enum(['PAID', 'PARTIALLY_PAID', 'PENDING', 'FAILED']),
+  "paymentMethod": zod.enum(['CASH', 'CARD', 'UPI', 'WALLET', 'ONLINE']),
+  "subtotal": zod.number(),
+  "taxAmount": zod.number(),
+  "discountAmount": zod.number().optional(),
+  "total": zod.number(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string().optional(),
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "orderId": zod.number(),
+  "productId": zod.number(),
+  "productName": zod.string(),
+  "productSku": zod.string(),
+  "unitPrice": zod.number(),
+  "quantity": zod.number(),
+  "subtotal": zod.number()
+}))
+})
 
 

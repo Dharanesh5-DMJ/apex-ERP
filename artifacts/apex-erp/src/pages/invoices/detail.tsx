@@ -1,7 +1,8 @@
 import React from "react";
 import { useParams, Link } from "wouter";
 import { 
-  useGetInvoice, 
+  useGetInvoice,
+  getGetInvoiceQueryKey,
   useUpdateInvoicePayment,
   PaymentUpdatePaymentStatus,
   PaymentUpdatePaymentMethod
@@ -26,6 +27,7 @@ export default function InvoiceDetail() {
 
   const { data: invoice, isLoading } = useGetInvoice(invoiceId, {
     query: {
+      queryKey: getGetInvoiceQueryKey(invoiceId),
       enabled: !!invoiceId,
     }
   });

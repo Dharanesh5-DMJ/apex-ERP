@@ -14,4 +14,5 @@ export const PaymentUpdatePaymentMethod = {
   CARD: 'CARD',
   UPI: 'UPI',
   WALLET: 'WALLET',
+  ONLINE: 'ONLINE',
 } as const;

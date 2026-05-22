@@ -5,7 +5,7 @@ import { customersTable } from "./customers";
 import { usersTable } from "./users";
 
 export const paymentStatusEnum = pgEnum("payment_status", ["PAID", "PARTIALLY_PAID", "PENDING", "FAILED"]);
-export const paymentMethodEnum = pgEnum("payment_method", ["CASH", "CARD", "UPI", "WALLET"]);
+export const paymentMethodEnum = pgEnum("payment_method", ["CASH", "CARD", "UPI", "WALLET", "ONLINE"]);
 
 export const invoicesTable = pgTable("invoices", {
   id: serial("id").primaryKey(),

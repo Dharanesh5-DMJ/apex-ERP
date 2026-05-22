@@ -3,7 +3,15 @@ import { useAuth } from "@/lib/auth-context";
 import { Redirect } from "wouter";
 import { Loader2 } from "lucide-react";
 
-export function AuthGuard({ children, roles }: { children: React.ReactNode; roles?: string[] }) {
+export function AuthGuard({
+  children,
+  roles,
+  redirectTo,
+}: {
+  children: React.ReactNode;
+  roles?: string[];
+  redirectTo?: string;
+}) {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
@@ -15,11 +23,11 @@ export function AuthGuard({ children, roles }: { children: React.ReactNode; role
   }
 
   if (!user) {
-    return <Redirect to="/login" />;
+    return <Redirect to={redirectTo ?? "/login"} />;
   }
 
   if (roles && !roles.includes(user.role)) {
-    return <Redirect to="/dashboard" />;
+    return <Redirect to={user.role === "CUSTOMER" ? "/store" : "/dashboard"} />;
   }
 
   return <>{children}</>;

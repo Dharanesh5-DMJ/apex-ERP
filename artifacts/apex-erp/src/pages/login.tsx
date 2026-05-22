@@ -3,7 +3,7 @@ import { useLocation, Redirect } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { useLogin, setToken } from "@workspace/api-client-react";
+import { useLogin } from "@workspace/api-client-react";
 import { setToken as setLocalToken } from "@/lib/auth";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
@@ -51,7 +51,7 @@ export default function Login() {
   }
 
   if (user) {
-    return <Redirect to="/dashboard" />;
+    return <Redirect to={user.role === "CUSTOMER" ? "/store" : "/dashboard"} />;
   }
 
   const onSubmit = (data: LoginFormValues) => {
@@ -64,7 +64,7 @@ export default function Login() {
             title: "Login successful",
             description: `Welcome back, ${res.user.name}`,
           });
-          window.location.href = "/dashboard"; // hard redirect to reload providers
+          window.location.href = res.user.role === "CUSTOMER" ? "/store" : "/dashboard";
         },
         onError: (err: any) => {
           toast({
@@ -139,6 +139,13 @@ export default function Login() {
                   )}
                 </Button>
                 
+                <p className="text-center text-sm text-muted-foreground">
+                  New customer?{" "}
+                  <a href="/register" className="text-primary underline underline-offset-4">
+                    Create an account
+                  </a>
+                </p>
+
                 <div className="mt-4 p-3 bg-muted/50 rounded text-xs text-muted-foreground font-mono space-y-1">
                   <div className="font-semibold text-foreground mb-2">Demo Accounts:</div>
                   <div className="flex justify-between">

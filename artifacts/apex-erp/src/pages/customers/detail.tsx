@@ -1,8 +1,10 @@
 import React from "react";
 import { useParams, Link } from "wouter";
 import { 
-  useGetCustomer, 
-  useGetCustomerInvoices 
+  useGetCustomer,
+  getGetCustomerQueryKey,
+  useGetCustomerInvoices,
+  getGetCustomerInvoicesQueryKey,
 } from "@workspace/api-client-react";
 import { AppLayout } from "@/components/layout";
 import { formatCurrency, formatShortDate } from "@/lib/format";
@@ -17,11 +19,11 @@ export default function CustomerDetail() {
   const customerId = parseInt(id || "0");
 
   const { data: customer, isLoading: customerLoading } = useGetCustomer(customerId, {
-    query: { enabled: !!customerId }
+    query: { queryKey: getGetCustomerQueryKey(customerId), enabled: !!customerId }
   });
 
   const { data: invoices, isLoading: invoicesLoading } = useGetCustomerInvoices(customerId, {
-    query: { enabled: !!customerId }
+    query: { queryKey: getGetCustomerInvoicesQueryKey(customerId), enabled: !!customerId }
   });
 
   if (customerLoading) {

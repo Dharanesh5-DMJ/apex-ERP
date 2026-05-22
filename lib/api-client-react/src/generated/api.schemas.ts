@@ -25,6 +25,7 @@ export const UserRole = {
   ADMIN: 'ADMIN',
   STAFF: 'STAFF',
   ACCOUNTANT: 'ACCOUNTANT',
+  CUSTOMER: 'CUSTOMER',
 } as const;
 
 export interface User {
@@ -48,6 +49,7 @@ export const UserInputRole = {
   ADMIN: 'ADMIN',
   STAFF: 'STAFF',
   ACCOUNTANT: 'ACCOUNTANT',
+  CUSTOMER: 'CUSTOMER',
 } as const;
 
 export interface UserInput {
@@ -64,6 +66,7 @@ export const UserUpdateRole = {
   ADMIN: 'ADMIN',
   STAFF: 'STAFF',
   ACCOUNTANT: 'ACCOUNTANT',
+  CUSTOMER: 'CUSTOMER',
 } as const;
 
 export interface UserUpdate {
@@ -142,6 +145,7 @@ export const InvoicePaymentMethod = {
   CARD: 'CARD',
   UPI: 'UPI',
   WALLET: 'WALLET',
+  ONLINE: 'ONLINE',
 } as const;
 
 export interface Invoice {
@@ -177,6 +181,7 @@ export const InvoiceInputPaymentMethod = {
   CARD: 'CARD',
   UPI: 'UPI',
   WALLET: 'WALLET',
+  ONLINE: 'ONLINE',
 } as const;
 
 export type InvoiceInputPaymentStatus = typeof InvoiceInputPaymentStatus[keyof typeof InvoiceInputPaymentStatus];
@@ -216,6 +221,7 @@ export const PaymentUpdatePaymentMethod = {
   CARD: 'CARD',
   UPI: 'UPI',
   WALLET: 'WALLET',
+  ONLINE: 'ONLINE',
 } as const;
 
 export interface PaymentUpdate {
@@ -255,6 +261,122 @@ export interface ProductAnalytics {
   totalUnits: number;
   totalRevenue: number;
   percentage: number;
+}
+
+export interface RegisterInput {
+  name: string;
+  email: string;
+  password: string;
+  phone: string;
+}
+
+export interface OrderItem {
+  id: number;
+  orderId: number;
+  productId: number;
+  productName: string;
+  productSku: string;
+  unitPrice: number;
+  quantity: number;
+  subtotal: number;
+}
+
+export type OrderStatus = typeof OrderStatus[keyof typeof OrderStatus];
+
+
+export const OrderStatus = {
+  PENDING: 'PENDING',
+  CONFIRMED: 'CONFIRMED',
+  PROCESSING: 'PROCESSING',
+  SHIPPED: 'SHIPPED',
+  DELIVERED: 'DELIVERED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export type OrderPaymentStatus = typeof OrderPaymentStatus[keyof typeof OrderPaymentStatus];
+
+
+export const OrderPaymentStatus = {
+  PAID: 'PAID',
+  PARTIALLY_PAID: 'PARTIALLY_PAID',
+  PENDING: 'PENDING',
+  FAILED: 'FAILED',
+} as const;
+
+export type OrderPaymentMethod = typeof OrderPaymentMethod[keyof typeof OrderPaymentMethod];
+
+
+export const OrderPaymentMethod = {
+  CASH: 'CASH',
+  CARD: 'CARD',
+  UPI: 'UPI',
+  WALLET: 'WALLET',
+  ONLINE: 'ONLINE',
+} as const;
+
+export interface Order {
+  id: number;
+  orderNumber: string;
+  customerId: number;
+  customerName: string;
+  /** @nullable */
+  customerEmail?: string | null;
+  customerPhone: string;
+  shippingAddress: string;
+  status: OrderStatus;
+  paymentStatus: OrderPaymentStatus;
+  paymentMethod: OrderPaymentMethod;
+  subtotal: number;
+  taxAmount: number;
+  discountAmount?: number;
+  total: number;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+  updatedAt?: string;
+  items: OrderItem[];
+}
+
+export interface OrderItemInput {
+  productId: number;
+  quantity: number;
+}
+
+export type OrderInputPaymentMethod = typeof OrderInputPaymentMethod[keyof typeof OrderInputPaymentMethod];
+
+
+export const OrderInputPaymentMethod = {
+  CASH: 'CASH',
+  CARD: 'CARD',
+  UPI: 'UPI',
+  WALLET: 'WALLET',
+  ONLINE: 'ONLINE',
+} as const;
+
+export interface OrderInput {
+  items: OrderItemInput[];
+  shippingAddress: string;
+  customerPhone: string;
+  paymentMethod?: OrderInputPaymentMethod;
+  discountAmount?: number;
+  notes?: string;
+}
+
+export type OrderStatusUpdateStatus = typeof OrderStatusUpdateStatus[keyof typeof OrderStatusUpdateStatus];
+
+
+export const OrderStatusUpdateStatus = {
+  PENDING: 'PENDING',
+  CONFIRMED: 'CONFIRMED',
+  PROCESSING: 'PROCESSING',
+  SHIPPED: 'SHIPPED',
+  DELIVERED: 'DELIVERED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export interface OrderStatusUpdate {
+  status: OrderStatusUpdateStatus;
+  notes?: string;
 }
 
 export type ListCustomersParams = {
@@ -298,5 +420,21 @@ export const GetSalesDataPeriod = {
   weekly: 'weekly',
   monthly: 'monthly',
   custom: 'custom',
+} as const;
+
+export type ListOrdersParams = {
+status?: ListOrdersStatus;
+};
+
+export type ListOrdersStatus = typeof ListOrdersStatus[keyof typeof ListOrdersStatus];
+
+
+export const ListOrdersStatus = {
+  PENDING: 'PENDING',
+  CONFIRMED: 'CONFIRMED',
+  PROCESSING: 'PROCESSING',
+  SHIPPED: 'SHIPPED',
+  DELIVERED: 'DELIVERED',
+  CANCELLED: 'CANCELLED',
 } as const;
 

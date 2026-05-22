@@ -19,6 +19,7 @@ A production-ready enterprise-level Billing + Inventory + POS ERP system for ret
 | Admin      | admin@apexerp.com        | admin123      |
 | Staff      | staff@apexerp.com        | staff123      |
 | Accountant | accounts@apexerp.com     | accounts123   |
+| Customer   | (self-register at /register) | —          |
 
 ## Stack
 
@@ -56,6 +57,8 @@ A production-ready enterprise-level Billing + Inventory + POS ERP system for ret
 - **Inventory**: 4-product catalog with stock management and low-stock alerts
 - **Reports**: Date-range sales charts, product breakdown analytics, CSV export
 - **User Management**: ADMIN/STAFF/ACCOUNTANT roles with JWT-protected routes
+- **Storefront** (`/store`): Public product browsing, cart (localStorage), checkout with address+payment, order history; CUSTOMER role
+- **Order Management** (`/orders`): Admin/Staff view of all online orders with status update pipeline
 
 ## User preferences
 

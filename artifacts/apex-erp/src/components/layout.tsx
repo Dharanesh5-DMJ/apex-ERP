@@ -10,6 +10,7 @@ import {
   BarChart3,
   LogOut,
   Menu,
+  ClipboardList,
 } from "lucide-react";
 import {
   Sidebar,
@@ -40,6 +41,10 @@ const navItems = [
 
 const adminItems = [
   { title: "Users", href: "/users", icon: Shield },
+];
+
+const storeItems = [
+  { title: "Orders", href: "/orders", icon: ClipboardList },
 ];
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -80,6 +85,32 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
+
+            {(user?.role === "ADMIN" || user?.role === "STAFF") && (
+              <SidebarGroup>
+                <div className="px-4 py-2 text-xs font-semibold text-sidebar-foreground/50 uppercase tracking-wider">
+                  Store
+                </div>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    {storeItems.map((item) => (
+                      <SidebarMenuItem key={item.href}>
+                        <SidebarMenuButton
+                          asChild
+                          isActive={location === item.href || location.startsWith(`${item.href}/`)}
+                          tooltip={item.title}
+                        >
+                          <Link href={item.href}>
+                            <item.icon className="h-4 w-4" />
+                            <span>{item.title}</span>
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            )}
 
             {user?.role === "ADMIN" && (
               <SidebarGroup>

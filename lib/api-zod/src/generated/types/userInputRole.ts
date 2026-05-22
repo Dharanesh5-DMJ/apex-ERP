@@ -13,4 +13,5 @@ export const UserInputRole = {
   ADMIN: 'ADMIN',
   STAFF: 'STAFF',
   ACCOUNTANT: 'ACCOUNTANT',
+  CUSTOMER: 'CUSTOMER',
 } as const;

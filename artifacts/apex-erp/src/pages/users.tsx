@@ -46,7 +46,12 @@ export default function UsersPage() {
   const createUser = useCreateUser();
   const deleteUser = useDeleteUser();
 
-  const [formData, setFormData] = useState({ 
+  const [formData, setFormData] = useState<{
+    name: string;
+    email: string;
+    password: string;
+    role: UserInputRole;
+  }>({ 
     name: "", 
     email: "", 
     password: "", 

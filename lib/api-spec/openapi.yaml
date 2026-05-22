@@ -22,6 +22,10 @@ tags:
     description: User management operations
   - name: analytics
     description: Analytics and reporting operations
+  - name: store
+    description: Public storefront operations (no auth required for browsing)
+  - name: orders
+    description: Customer and admin order management
 paths:
   /healthz:
     get:
@@ -112,6 +116,27 @@ paths:
                 $ref: "#/components/schemas/User"
         "401":
           description: Unauthorized
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new customer account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registration successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "409":
+          description: Email already in use
 
   # PRODUCTS
   /products:
@@ -532,6 +557,150 @@ paths:
                 items:
                   $ref: "#/components/schemas/ProductAnalytics"
 
+  # STORE (public browsing)
+  /store/products:
+    get:
+      operationId: listStoreProducts
+      tags: [store]
+      summary: List all in-stock products for the storefront
+      responses:
+        "200":
+          description: Product list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  # ORDERS
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List all orders (admin/staff)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [PENDING, CONFIRMED, PROCESSING, SHIPPED, DELIVERED, CANCELLED]
+      responses:
+        "200":
+          description: Orders list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+        "401":
+          description: Unauthorized
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Create a new order (customer checkout)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "400":
+          description: Validation error (e.g. out of stock)
+        "401":
+          description: Unauthorized
+
+  /orders/my:
+    get:
+      operationId: getMyOrders
+      tags: [orders]
+      summary: List current customer's orders
+      responses:
+        "200":
+          description: Customer order list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+        "401":
+          description: Unauthorized
+
+  /orders/my/{id}:
+    get:
+      operationId: getMyOrder
+      tags: [orders]
+      summary: Get a single order belonging to the current customer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "404":
+          description: Not found
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get order by ID (admin/staff)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateOrderStatus
+      tags: [orders]
+      summary: Update order status (admin/staff)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderStatusUpdate"
+      responses:
+        "200":
+          description: Updated order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
 components:
   schemas:
     HealthStatus:
@@ -583,7 +752,7 @@ components:
           type: string
         role:
           type: string
-          enum: [ADMIN, STAFF, ACCOUNTANT]
+          enum: [ADMIN, STAFF, ACCOUNTANT, CUSTOMER]
         createdAt:
           type: string
 
@@ -599,7 +768,7 @@ components:
           type: string
         role:
           type: string
-          enum: [ADMIN, STAFF, ACCOUNTANT]
+          enum: [ADMIN, STAFF, ACCOUNTANT, CUSTOMER]
 
     UserUpdate:
       type: object
@@ -610,7 +779,7 @@ components:
           type: string
         role:
           type: string
-          enum: [ADMIN, STAFF, ACCOUNTANT]
+          enum: [ADMIN, STAFF, ACCOUNTANT, CUSTOMER]
         password:
           type: string
 
@@ -736,7 +905,7 @@ components:
           enum: [PAID, PARTIALLY_PAID, PENDING, FAILED]
         paymentMethod:
           type: string
-          enum: [CASH, CARD, UPI, WALLET]
+          enum: [CASH, CARD, UPI, WALLET, ONLINE]
         notes:
           type: ["string", "null"]
         createdAt:
@@ -771,7 +940,7 @@ components:
           type: number
         paymentMethod:
           type: string
-          enum: [CASH, CARD, UPI, WALLET]
+          enum: [CASH, CARD, UPI, WALLET, ONLINE]
         paymentStatus:
           type: string
           enum: [PAID, PARTIALLY_PAID, PENDING, FAILED]
@@ -787,7 +956,7 @@ components:
           enum: [PAID, PARTIALLY_PAID, PENDING, FAILED]
         paymentMethod:
           type: string
-          enum: [CASH, CARD, UPI, WALLET]
+          enum: [CASH, CARD, UPI, WALLET, ONLINE]
 
     # ANALYTICS SCHEMAS
     DashboardStats:
@@ -857,3 +1026,123 @@ components:
           type: number
         percentage:
           type: number
+
+    # STORE / ORDER SCHEMAS
+    RegisterInput:
+      type: object
+      required: [name, email, password, phone]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        phone:
+          type: string
+
+    OrderItem:
+      type: object
+      required: [id, orderId, productId, productName, productSku, unitPrice, quantity, subtotal]
+      properties:
+        id:
+          type: integer
+        orderId:
+          type: integer
+        productId:
+          type: integer
+        productName:
+          type: string
+        productSku:
+          type: string
+        unitPrice:
+          type: number
+        quantity:
+          type: integer
+        subtotal:
+          type: number
+
+    Order:
+      type: object
+      required: [id, orderNumber, customerId, customerName, customerPhone, shippingAddress, status, paymentStatus, paymentMethod, subtotal, taxAmount, total, createdAt, items]
+      properties:
+        id:
+          type: integer
+        orderNumber:
+          type: string
+        customerId:
+          type: integer
+        customerName:
+          type: string
+        customerEmail:
+          type: ["string", "null"]
+        customerPhone:
+          type: string
+        shippingAddress:
+          type: string
+        status:
+          type: string
+          enum: [PENDING, CONFIRMED, PROCESSING, SHIPPED, DELIVERED, CANCELLED]
+        paymentStatus:
+          type: string
+          enum: [PAID, PARTIALLY_PAID, PENDING, FAILED]
+        paymentMethod:
+          type: string
+          enum: [CASH, CARD, UPI, WALLET, ONLINE]
+        subtotal:
+          type: number
+        taxAmount:
+          type: number
+        discountAmount:
+          type: number
+        total:
+          type: number
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+
+    OrderItemInput:
+      type: object
+      required: [productId, quantity]
+      properties:
+        productId:
+          type: integer
+        quantity:
+          type: integer
+
+    OrderInput:
+      type: object
+      required: [items, shippingAddress, customerPhone]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItemInput"
+        shippingAddress:
+          type: string
+        customerPhone:
+          type: string
+        paymentMethod:
+          type: string
+          enum: [CASH, CARD, UPI, WALLET, ONLINE]
+        discountAmount:
+          type: number
+        notes:
+          type: string
+
+    OrderStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [PENDING, CONFIRMED, PROCESSING, SHIPPED, DELIVERED, CANCELLED]
+        notes:
+          type: string

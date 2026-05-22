@@ -15,6 +15,7 @@ import {
 } from "../lib/auth";
 import { requireAuth } from "../middlewares/requireAuth";
 import { logger } from "../lib/logger";
+import { z } from "zod";
 
 const router = Router();
 
@@ -131,6 +132,59 @@ router.post("/auth/refresh", async (req, res): Promise<void> => {
   res.json({
     accessToken: newAccessToken,
     refreshToken: newRefreshToken,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      createdAt: user.createdAt.toISOString(),
+    },
+  });
+});
+
+// POST /auth/register — customer self-registration
+router.post("/auth/register", async (req, res): Promise<void> => {
+  const RegisterSchema = z.object({
+    name: z.string().min(2),
+    email: z.string().email(),
+    password: z.string().min(6),
+    phone: z.string().min(5),
+  });
+
+  const parsed = RegisterSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Validation error" });
+    return;
+  }
+
+  const { name, email, password } = parsed.data;
+
+  const [existing] = await db.select().from(usersTable).where(eq(usersTable.email, email));
+  if (existing) {
+    res.status(409).json({ error: "Email already in use" });
+    return;
+  }
+
+  const passwordHash = await hashPassword(password);
+  const [user] = await db
+    .insert(usersTable)
+    .values({ name, email, passwordHash, role: "CUSTOMER" })
+    .returning();
+
+  const payload = { userId: user.id, role: user.role };
+  const accessToken = signAccessToken(payload);
+  const refreshToken = signRefreshToken(payload);
+
+  await db.insert(sessionsTable).values({
+    userId: user.id,
+    refreshToken,
+    device: req.headers["user-agent"] ?? "unknown",
+    expiresAt: refreshExpiryDate(),
+  });
+
+  res.status(201).json({
+    accessToken,
+    refreshToken,
     user: {
       id: user.id,
       name: user.name,
